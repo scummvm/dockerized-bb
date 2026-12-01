@@ -1,6 +1,12 @@
 #! /bin/sh
 
-VITA_VERSION=2.540
+# Install VitaSDK with the official bootstrap script from vdpm.
+# It installs the toolchain of the given release channel and selects that
+# channel, so that the vdpm package client can install packages afterwards.
+# See https://vitasdk.org/vitasdk-web/releases.html for available channels.
+VITASDK_CHANNEL=2026.08
+
+BOOTSTRAP_URL=https://github.com/vitasdk/vdpm/releases/latest/download/bootstrap-vitasdk.sh
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..
@@ -8,12 +14,11 @@ HELPERS_DIR=$PACKAGE_DIR/../..
 
 do_make_bdir
 
-# Compute the URL (containing the date of build) from the Github API
-# Use sed as a poor man's JSON parser
-url=$(curl -s "https://api.github.com/repos/vitasdk/autobuilds/releases/tags/master-linux-v$VITA_VERSION" | sed -ne 's/^.*"browser_download_url" *: *"\([^"]\+\)".*$/\1/p')
+wget --no-hsts --progress=dot "$BOOTSTRAP_URL" -O bootstrap-vitasdk.sh
+chmod +x bootstrap-vitasdk.sh
 
-do_http_fetch vitasdk "$url" 'tar xjf'
+VITASDK_CHANNEL=$VITASDK_CHANNEL ./bootstrap-vitasdk.sh --install-dir "$VITASDK"
 
-cp -a . $DESTDIR/$VITASDK
+"$VITASDK"/bin/vdpm status
 
 do_clean_bdir

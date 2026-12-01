@@ -1,12 +1,9 @@
 m4_include(`paths.m4')m4_dnl
 m4_include(`packages.m4')m4_dnl
-m4_define(`vdpm_package', RUN lib-helpers/install-vdpm.sh $1)m4_dnl
 
 m4_dnl Include Debian base preparation steps
 m4_dnl This ensures all common steps are shared by all toolchains
 m4_include(`debian-toolchain-base.m4')m4_dnl
-
-COPY functions-platform.sh install-vdpm.sh lib-helpers/
 
 RUN apt-get update && \
 	DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -28,54 +25,61 @@ ENV \
 	CC=${VITASDK}/bin/${HOST}-gcc \
 	def_aclocal(`${PREFIX}') \
 	def_pkg_config(`${PREFIX}') \
-        PATH=$PATH:${VITASDK}/bin:${PREFIX}/bin
+        PATH=$PATH:${VITASDK}/bin:${PREFIX}/bin \
+	VDPM_NONINTERACTIVE=1
 
-vdpm_package(zlib)
+RUN vdpm install zlib
 
-vdpm_package(libpng)
+RUN vdpm install libpng
 
-vdpm_package(libjpeg-turbo)
+RUN vdpm install libjpeg-turbo
 
 helpers_package(giflib)
 
-vdpm_package(libmad)
+RUN vdpm install libmad
 
-vdpm_package(libogg)
+RUN vdpm install libogg
 
-vdpm_package(libvorbis)
+RUN vdpm install libvorbis
 
-vdpm_package(libtheora)
+RUN vdpm install libtheora
 
-vdpm_package(flac)
+RUN vdpm install flac
 
-vdpm_package(libmikmod)
+RUN vdpm install libmikmod
 
 helpers_package(faad2)
 
-vdpm_package(libmpeg2)
+RUN vdpm install libmpeg2
 
 helpers_package(a52dec)
 
 helpers_package(libmpcdec)
 
-vdpm_package(libvpx)
+RUN vdpm install libvpx
 
-vdpm_package(openssl)
+# curl in VitaSDK 2026.08 is built against OpenSSL 1.1.1, which conflicts
+# with the older "openssl" (1.0.2) package
+RUN vdpm install openssl-1.1.1
 
 # curl needs zstd
-vdpm_package(zstd)
-vdpm_package(curl)
+RUN vdpm install zstd
+RUN vdpm install curl
 
 # Freetype needs bzip2
-vdpm_package(bzip2)
-vdpm_package(freetype)
+RUN vdpm install bzip2
+RUN vdpm install freetype
 
-vdpm_package(fribidi)
+RUN vdpm install fribidi
 
-vdpm_package(FluidLite)
+RUN vdpm install FluidLite
 
-vdpm_package(sdl2)
+# ScummVM's OpenGL (ES2) for game check needs GLES2/gl2.h, which comes from
+# the pib package; vitaGL provides libvitaGL.a used by sdl2_vitagl
+RUN vdpm install pib
+RUN vdpm install vitaGL
+RUN vdpm install sdl2_vitagl
 
-vdpm_package(sdl2_net)
+RUN vdpm install sdl2_net
 
 define_aliases(psp2, psp2vpk, --enable-plugins)
