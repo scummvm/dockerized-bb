@@ -60,7 +60,7 @@ helpers_package(libmpcdec)
 
 vdpm_package(libvpx)
 
-vdpm_package(openssl)
+vdpm_package(openssl-1.1.1)
 
 # curl needs zstd
 vdpm_package(zstd)
@@ -74,7 +74,21 @@ vdpm_package(fribidi)
 
 vdpm_package(FluidLite)
 
-vdpm_package(sdl2)
+# needed by vitaGL
+vdpm_package(libmathneon)
+# needed by SceShaccCgExt
+vdpm_package(taihen)
+# needed by vitaShaRK
+vdpm_package(SceShaccCgExt)
+# needed by vitaGL
+vdpm_package(vitaShaRK)
+# needed by sdl2_vitagl
+vdpm_package(vitaGL)
+
+# contains GL headers
+vdpm_package(pib)
+
+vdpm_package(sdl2_vitagl)
 
 vdpm_package(sdl2_net)
 

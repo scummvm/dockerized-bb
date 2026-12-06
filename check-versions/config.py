@@ -501,11 +501,18 @@ VERSIONS = {
     },
 
     ('./toolchains/vita/packages/toolchain/build.sh', 'VITA'): {
-        'check': 'git tag',
-        'repository': 'https://github.com/vitasdk/autobuilds.git',
-        'prefix': 'master-linux-v',
-        # Use pattern as prefix would remove 2.
-        'pattern': r'^master-linux-v2\.',
+        'check': 'vita',
+        'package db': 'core',
+        'architecture': 'x86_64-linux-gnu',
+        'version pattern': r'sdk-snapshot-(?P<version>.*)',
+        'channel': '2026.08',
+    },
+
+    ('./toolchains/vita/functions-platform.sh', 'VDPM'): {
+        'check': 'vita',
+        'package db': 'packages',
+        'version pattern': r'packages-(?P<version>.*)',
+        'channel': '2026.08',
     },
 
     ('./toolchains/windows-9x/packages/pe-util/build.sh', 'PE_UTIL'): {

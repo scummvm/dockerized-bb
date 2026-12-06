@@ -99,3 +99,57 @@ def apple_store(version, *, productid):
     return version == latest, latest, "product ID: {0}, product name: {1}".format(productid, product['trackName'])
 
 checkers.register('apple store', apple_store)
+
+def vita(version, *, channel, package_db, version_pattern, architecture=None):
+    base_url = 'https://github.com/vitasdk/vitasdk.github.io/raw/refs/heads/master/channels'
+    # Data will be JSON
+    data = fetch_page(f'{base_url}/index.json')
+    data = json.loads(data)
+
+    if data is None or 'schema_version' not in data or data['schema_version'] != 1:
+        raise Exception("Invalid Vita channel data")
+
+    supported_channels = sorted(cn for cn, c in data['channels'].items() if c['status'] == 'supported')
+    if len(supported_channels) == 0:
+        raise Exception("No supported Vita channel")
+
+    if channel != supported_channels[0]:
+        if channel not in data['channels']:
+            raise Exception("Unknown Vita channel: {0}, got {1}".format(channel, ','.join(data['channels'])))
+        print('WARNING: Vita channel {0} is the most recent supported channel, not {1}'.format(supported_channels[0], channel))
+
+    data = fetch_page(f'{base_url}/{channel}.json')
+    data = json.loads(data)
+
+    if data is None or 'schema_version' not in data or data['schema_version'] != 1:
+        raise Exception("Invalid Vita channel data")
+
+    if package_db not in data or not isinstance(data[package_db], dict):
+        raise Exception("Invalid pakcage type: {0}".format(package_db))
+
+    pkg = data[package_db]
+    if 'architectures' in pkg:
+        if architecture is None:
+            db = None
+        elif architecture not in pkg['architectures']:
+            raise Exception("Package type {0} has no architecture {1}, only {2}".format(package_db, architecture, ','.join(pkg['architectures'])))
+        else:
+            db = pkg['architectures'][architecture]['database']
+    else:
+        db = pkg['database']
+
+    release = pkg['release']
+    latest = re.match(version_pattern, release)
+    if latest is None or latest.group('version') is None:
+        raise Exception('No matching pattern for package type {0} and version {1}'.format(package_db, release))
+
+    latest = latest.group('version')
+
+    if db is not None:
+        checksum = ', SHA256: {0}'.format(db['sha256'])
+    else:
+        checksum = ', SHA256 unknown (missing arch)'
+
+    return version == latest, latest, "url: {0}, package type: {1}{2}".format(f'{base_url}/{channel}.json', package_db, checksum)
+
+checkers.register('vita', vita)

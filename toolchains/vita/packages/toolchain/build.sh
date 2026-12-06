@@ -1,6 +1,7 @@
 #! /bin/sh
 
-VITA_VERSION=2.540
+VITA_VERSION=20260825.611.1
+VITA_SHA256=09616445bdf8f33ec3452275dccf5191bdc259a4b4c47ccbd9ca2a6f5f61bcae
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..
@@ -8,12 +9,33 @@ HELPERS_DIR=$PACKAGE_DIR/../..
 
 do_make_bdir
 
-# Compute the URL (containing the date of build) from the Github API
-# Use sed as a poor man's JSON parser
-url=$(curl -s "https://api.github.com/repos/vitasdk/autobuilds/releases/tags/master-linux-v$VITA_VERSION" | sed -ne 's/^.*"browser_download_url" *: *"\([^"]\+\)".*$/\1/p')
+BASE_URL="https://github.com/vitasdk/autobuilds/releases/download/sdk-snapshot-${VITA_VERSION}"
 
-do_http_fetch vitasdk "$url" 'tar xjf'
+# First, fetch the pacman DB
+mkdir -p pacman-db && cd pacman-db
+do_http_fetch vitasdk-core "${BASE_URL}/x86_64-linux-gnu.db" 'tar xzf' "sha256:${VITA_SHA256}"
 
-cp -a . $DESTDIR/$VITASDK
+CORE_FILENAME=$(sed -n '/%FILENAME%/{n;p}' desc)
+CORE_SHA256=$(sed -n '/%SHA256SUM%/{n;p}' desc)
+CORE_URL="${BASE_URL}/${CORE_FILENAME}"
+
+cd ../..
+
+wget --no-hsts --progress=dot "${CORE_URL}" -O "${CORE_FILENAME}"
+
+if [ "$(sha256sum "${CORE_FILENAME}" |cut -f1 -d' ')" != "${CORE_SHA256}" ]; then
+	error "BUG: Invalid checksum"
+fi
+
+mkdir vitasdk-core
+
+tar -C vitasdk-core --no-same-owner --no-same-permissions -xJf "${CORE_FILENAME}"
+
+cd vitasdk-core
+
+do_patch core
+
+rm -f .BUILDINFO .PKGINFO .MTREE
+cp -a . "$DESTDIR/$VITASDK"
 
 do_clean_bdir
