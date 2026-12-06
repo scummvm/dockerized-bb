@@ -143,10 +143,10 @@ VERSIONS = {
         'branch': 'master',
     },
 
-    ('./toolchains/android-common/functions-sdk.sh', 'CMDLINE_TOOLS'): {
+    ('./toolchains/android-common/functions-sdk.sh', 'CLI'): {
         'check': 'scrape',
-        'url': 'https://developer.android.com/studio',
-        'filter pattern': r'>commandlinetools-linux-(?P<version>\d+)_latest.zip</'
+        'url': 'https://dl.google.com/android/cli/latest/linux_x86_64/METADATA',
+        'filter pattern': r'version=(?P<version>.*)\n',
     },
     ('./toolchains/android-common/packages/oboe/build.sh', 'OBOE'): {
         'check': 'git tag',

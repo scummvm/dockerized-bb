@@ -11,11 +11,13 @@ NO_FUNCTIONS_PLATFORM=yes
 
 do_make_bdir
 
-do_install_sdk_tools
-
 do_sdk_install "ndk;${ANDROID_NDK_VERSION}"
 
-cd "ndk/${ANDROID_NDK_VERSION}"
+# Install licenses to SDK root
+mkdir -p "${ANDROID_SDK_ROOT}/"
+mv sdk/licenses "${ANDROID_SDK_ROOT}/"
+
+cd "sdk/ndk/${ANDROID_NDK_VERSION}"
 
 # Cleanup unused parts of the NDK
 rm -rf prebuilt sources/cxx-stl sources/third_party simpleperf shader-tools toolchains/renderscript

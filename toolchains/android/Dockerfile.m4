@@ -24,22 +24,17 @@ RUN apt-get update && \
 ENV ANDROID_ROOT=/opt/android
 
 ENV ANDROID_NDK_ROOT=${ANDROID_ROOT}/ndk \
+	ANDROID_SDK_ROOT=${ANDROID_ROOT}/sdk \
 	ANDROID_NDK_VERSION=23.2.8568313 \
 	API=16 \
 	HOST_TAG=linux-x86_64
 
 # Install NDK using settings above
+# Also install license to SDK
 local_sdk_package(ndk)
 
 # Include the packaging instructions
 m4_include(`android/packages_list.m4')
-
-# Only install licenses on this version as everything will be installed by gradle
-# It's installed last to avoid rebuilding everything if we just want to update licenses
-
-ENV ANDROID_SDK_ROOT=${ANDROID_ROOT}/sdk
-# Install SDK using settings above
-local_sdk_package(sdk)
 
 m4_define(`define_android_aliases', `define_aliases(
 android-$1, androiddistdebug, , \
