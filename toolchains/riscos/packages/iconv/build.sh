@@ -1,6 +1,6 @@
 #! /bin/sh
 
-LIBICONV_VERSION=1.19
+LIBICONV_VERSION=1.19.1
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..

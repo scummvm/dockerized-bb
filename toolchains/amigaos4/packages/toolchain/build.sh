@@ -1,6 +1,6 @@
 #! /bin/sh
 
-TOOLCHAIN_VERSION=3d9becd235438bb7525e2d9586a83db1cb5b0858
+TOOLCHAIN_VERSION=4551c9fb986f05decb37312641c96a9f0d240f4b
 
 # Versions of components to use provided by toolchain
 BINUTILS_VER=2.23.2

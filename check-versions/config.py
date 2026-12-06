@@ -104,7 +104,7 @@ VERSIONS = {
         'check': 'git tag',
         'repository': 'https://github.com/buildbot/buildbot.git',
         'prefix': 'v',
-        'exclude pattern': r'.*(b|rc)\d+'
+        'exclude pattern': r'.*(a|b|rc)\d+'
     },
     ('./Makefile', 'BOTTLE'): {
         'check': 'git tag',
@@ -159,7 +159,7 @@ VERSIONS = {
     ('./toolchains/apple-common/packages/cctools-port/build.sh', 'CCTOOLS_PORT'): {
         'check': 'git commit',
         'repository': 'https://github.com/tpoechtrager/cctools-port.git',
-        'branch': '1030.6.3-ld64-956.6',
+        'branch': '1035.1.102-ld64-957.1',
     },
     ('./toolchains/apple-common/packages/cctools-port/build.sh', 'LDID'): {
         'check': 'git commit',
@@ -358,10 +358,10 @@ VERSIONS = {
     },
     ('./toolchains/mxe/packages/discord-rpc/discord-rpc.mk', ''): discord_rpc_check,
     ('./toolchains/mxe/packages/discord-rpc/rapidjson.mk', ''): {
-        'check': 'git tag',
+        'check': 'git commit',
         'repository': 'https://github.com/Tencent/rapidjson.git',
-        'prefix': 'v',
-        'exclude pattern': r'.*-beta$',
+        'branch': 'master',
+        'short': True,
     },
     ('./toolchains/mxe/packages/fluidsynth-embedded/fluidsynth-embedded.mk', ''): fluidsynth_check,
     ('./toolchains/mxe/packages/fluidsynth-embedded/gcem.mk', ''): {
@@ -461,7 +461,7 @@ VERSIONS = {
     ('./toolchains/psp/packages/toolchain/build.sh', 'NEWLIB'): {
         'check': 'git commit',
         'repository': 'https://github.com/pspdev/newlib.git',
-        'branch': 'allegrex-v4.5.0',
+        'branch': 'allegrex-v4.6.0',
     },
     ('./toolchains/psp/packages/toolchain/build.sh', 'PTHREAD_EMBEDDED'): {
         'check': 'git commit',

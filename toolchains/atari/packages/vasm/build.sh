@@ -1,8 +1,8 @@
 #! /bin/sh
 
-VASM_VERSION=2.0b
+VASM_VERSION=2.0f
 # Commit of release ${VASM_VERSION} in the vasm-mirror repository
-VASM_COMMIT=7db75ca16f3f528463ae9846fd057040737d826b
+VASM_COMMIT=a13e7e728a3dd5a9ba468bf479119e0bc23e70fd
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..

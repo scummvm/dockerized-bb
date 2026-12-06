@@ -21,6 +21,10 @@ MXE_TARGETS := x86_64-w64-mingw32.static i686-w64-mingw32.static
 #override MXE_PLUGIN_DIRS += plugins/apps plugins/native
 override MXE_PLUGIN_DIRS += plugins/windows-xp
 
+# The compiler is now managed via plugins (default: gcc15).
+# Append a different gcc plugin to override the default (e.g. plugins/gcc11).
+#override MXE_PLUGIN_DIRS += plugins/gcc11
+
 # This variable controls the download mirror for SourceForge,
 # when it is used. Enabling the value below means auto.
 #SOURCEFORGE_MIRROR := downloads.sourceforge.net

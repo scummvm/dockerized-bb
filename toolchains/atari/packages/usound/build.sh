@@ -1,6 +1,6 @@
 #! /bin/sh
 
-USOUND_VERSION=3d76a42ed158e4863e4ba16054f2076b10eab049
+USOUND_VERSION=abd8e213d16d50e492faf2e05ecdae099a500d0a
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..

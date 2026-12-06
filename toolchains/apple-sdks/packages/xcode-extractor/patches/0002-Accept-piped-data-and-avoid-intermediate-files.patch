@@ -1,4 +1,4 @@
-From 165620adb81abc158e919cc01d29bf78ae78545a Mon Sep 17 00:00:00 2001
+From e9cd4ff1e948a1198d692c10c0406a1427761410 Mon Sep 17 00:00:00 2001
 From: Le Philousophe <lephilousophe@users.noreply.github.com>
 Date: Sun, 24 Jan 2021 19:18:24 +0100
 Subject: [PATCH 2/3] Accept piped data and avoid intermediate files
@@ -29,10 +29,10 @@ index cc6a742..e2bb3e3 100755
  popd &>/dev/null # TMP_DIR
  popd &>/dev/null # BUILD_DIR
 diff --git a/tools/tools.sh b/tools/tools.sh
-index 008714d..0e88b79 100644
+index fdee672..1904c0c 100644
 --- a/tools/tools.sh
 +++ b/tools/tools.sh
-@@ -731,6 +731,111 @@ function build_xar()
+@@ -783,6 +783,111 @@ function build_xar()
    pushd $BUILD_DIR &>/dev/null
  
    get_sources https://github.com/tpoechtrager/xar.git $XAR_VERSION
@@ -144,7 +144,7 @@ index 008714d..0e88b79 100644
  
    if [ $f_res -eq 1 ]; then
      pushd $CURRENT_BUILD_PROJECT_NAME/xar &>/dev/null
-@@ -769,6 +874,192 @@ function build_p7zip()
+@@ -821,6 +926,192 @@ function build_p7zip()
  function build_pbxz()
  {
    get_sources https://github.com/tpoechtrager/pbzx.git $PBZX_VERSION
@@ -338,5 +338,5 @@ index 008714d..0e88b79 100644
    if [ $f_res -eq 1 ]; then
      pushd $CURRENT_BUILD_PROJECT_NAME &>/dev/null
 -- 
-2.54.0
+2.56.1
 

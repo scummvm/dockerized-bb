@@ -1,17 +1,17 @@
-From fd17c2e26f02a40f5a34f754f7fa8530e09681d2 Mon Sep 17 00:00:00 2001
+From 366f4b3232bfc2b9c5e01c1048ecff672a5cfa3b Mon Sep 17 00:00:00 2001
 From: Le Philousophe <lephilousophe@users.noreply.github.com>
 Date: Sat, 30 Aug 2025 17:58:44 +0200
 Subject: [PATCH 3/3] Generate all SDKs and not only MacOSX
 
 ---
- tools/gen_sdk_package.sh | 15 ++++++++-------
- 1 file changed, 8 insertions(+), 7 deletions(-)
+ tools/gen_sdk_package.sh | 21 +++++++++++----------
+ 1 file changed, 11 insertions(+), 10 deletions(-)
 
 diff --git a/tools/gen_sdk_package.sh b/tools/gen_sdk_package.sh
-index 86207ad..18b56a6 100755
+index a2c35ce..7f978d7 100755
 --- a/tools/gen_sdk_package.sh
 +++ b/tools/gen_sdk_package.sh
-@@ -126,8 +126,8 @@ if [ -z "$XCODE_TOOLS" ]; then
+@@ -114,8 +114,8 @@ if [ -z "$XCODE_TOOLS" ]; then
  
    pushd "$XCODEDIR" &>/dev/null
  
@@ -22,22 +22,34 @@ index 86207ad..18b56a6 100755
    else
      if [ -d "../Packages" ]; then
        pushd "../Packages" &>/dev/null
-@@ -191,12 +191,12 @@ else
- fi
- 
+@@ -183,13 +183,13 @@ fi
  SDKS=()
+ SDK_PATHS=()
+ SDK_VERSION_DEPTHS=()
 -for pat in MacOS[0-9]*.sdk MacOSX[0-9]*.sdk; do
 +for platform in $SDK_PLATFORMS; do
    while IFS= read -r d; do
-     if [[ "$d" != "MacOS.sdk" && "$d" != "MacOSX.sdk" && "$d" != *Patch* && -d "$d" ]]; then
-       SDKS+=("$d")
+     if [[ "$d" != *Patch* && -d "$d" ]]; then
+       sdk_path=$(cd -P -- "$d" && pwd -P) || continue
+-      sdk_version=${d%.sdk}
+-      sdk_version=${sdk_version#MacOSX}
+-      sdk_version=${sdk_version#MacOS}
++      sdk_version=$(basename "$d")
++      sdk_version=${sdk_version%.sdk}
++      sdk_version=${sdk_version##*[A-Za-z]}
+       sdk_dots=${sdk_version//[^.]/}
+       sdk_depth=${#sdk_dots}
+       found=0
+@@ -209,7 +209,7 @@ for pat in MacOS[0-9]*.sdk MacOSX[0-9]*.sdk; do
+         SDK_VERSION_DEPTHS+=("$sdk_depth")
+       fi
      fi
 -  done < <(compgen -G "$pat")
-+  done < <(compgen -G "${platform}.platform/Developer/SDKs/*.*.sdk")
++  done < <(compgen -G "${platform}.platform/Developer/SDKs/*.sdk")
  done
  
- 
-@@ -217,7 +217,8 @@ LIBCXXDIR3="usr/include/c++/v1"
+ # Old Xcode images ship SDKs as installer packages; they are copied as-is.
+@@ -236,7 +236,8 @@ LIBCXXDIR3="usr/include/c++/v1"
  # Manual directory
  MANDIR="Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/share/man"
  
@@ -47,21 +59,21 @@ index 86207ad..18b56a6 100755
    echo -n "packaging $(echo "$SDK" | sed -E "s/(.sdk|.pkg)//g") SDK "
    echo "(this may take several minutes) ..."
  
-@@ -227,7 +228,7 @@ for SDK in "${SDKS[@]}"; do
+@@ -246,7 +247,7 @@ for SDK in "${SDKS[@]}"; do
    fi
  
    TMP=$(mktemp -d /tmp/XXXXXXXXXXX)
--  cp -r $(rreadlink $SDK) $TMP/$SDK &>/dev/null || true
-+  cp -r $(rreadlink $SDK_DIR) $TMP/$SDK &>/dev/null || true
+-  SDK_PATH=$(cd -P -- "$SDK" && pwd -P)
++  SDK_PATH=$(cd -P -- "$SDK_DIR" && pwd -P)
+   cp -r "$SDK_PATH" "$TMP/$SDK"
  
    pushd "$XCODEDIR" &>/dev/null
- 
-@@ -262,4 +263,4 @@ popd &>/dev/null
+@@ -282,4 +283,4 @@ popd &>/dev/null
  popd &>/dev/null
  
  echo ""
 -ls -lh | grep MacOSX
-+ls -lh *.*.sdk.*
++ls -lh *.sdk.*
 -- 
-2.54.0
+2.56.1
 

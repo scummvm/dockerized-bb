@@ -1,4 +1,4 @@
-m4_define(`MXE_VERSION',a9135e50775889ef9448cf12b72da0ea25aa04c1)m4_dnl
+m4_define(`MXE_VERSION',d76d92fdd10e96f635aba3c528d124369be41390)m4_dnl
 
 m4_include(`paths.m4')m4_dnl
 m4_include(`packages.m4')m4_dnl
@@ -33,6 +33,7 @@ RUN apt-get update && \
 		python-is-python3 \
 		python3-mako \
 		python3-packaging \
+		python3-yaml \
 		ruby && \
 	rm -rf /var/lib/apt/lists/*
 

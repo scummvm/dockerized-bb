@@ -1,6 +1,6 @@
 #! /bin/sh
 
-LHA_VERSION=16619b066b189ef289bb8b07b37d1c38d550da99
+LHA_VERSION=a1df017f297c4092dfab1deaf76340d014b765c7
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..
