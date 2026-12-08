@@ -348,6 +348,15 @@ VERSIONS = {
     ('./toolchains/dreamcast/packages/toolchain-sh4/build.sh', 'GCC'): 'ignore',
     ('./toolchains/dreamcast/packages/toolchain-sh4/build.sh', 'NEWLIB'): 'ignore',
 
+    # The KolibriOS port of the GCC runtime libraries is for these versions
+    ('./toolchains/kolibrios/packages/toolchain/build.sh', 'BINUTILS'): 'ignore',
+    ('./toolchains/kolibrios/packages/toolchain/build.sh', 'GCC'): 'ignore',
+    ('./toolchains/kolibrios/packages/sdk/build.sh', 'SDK'): {
+        'check': 'git commit',
+        'repository': 'https://git.kolibrios.org/KolibriOS/kolibrios.git',
+        'branch': 'main',
+    },
+
     # This version is set by toolchain configuration
     ('./toolchains/miyoo/packages/toolchain/build.sh', 'BUILDROOT'): 'ignore',
 
