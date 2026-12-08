@@ -352,6 +352,21 @@ VERSIONS = {
     ('./toolchains/dreamcast/packages/toolchain-sh4/build.sh', 'GCC'): 'ignore',
     ('./toolchains/dreamcast/packages/toolchain-sh4/build.sh', 'NEWLIB'): 'ignore',
 
+    # KolibriOS GCC is prebuilt: its host libraries stay at the versions it was built against
+    ('./toolchains/kolibrios/packages/toolchain/build.sh', 'ISL'): 'ignore',
+    ('./toolchains/kolibrios/packages/toolchain/build.sh', 'MPFR'): 'ignore',
+    ('./toolchains/kolibrios/packages/toolchain/build.sh', 'MPC'): 'ignore',
+    ('./toolchains/kolibrios/packages/toolchain/build.sh', 'TOOLCHAIN'): {
+        'check': 'git commit',
+        'repository': 'https://github.com/Egor00f/KolibriOS-gcc-toolchain-data.git',
+        'branch': 'main',
+    },
+    ('./toolchains/kolibrios/packages/sdk/build.sh', 'SDK'): {
+        'check': 'git commit',
+        'repository': 'https://git.kolibrios.org/KolibriOS/kolibrios.git',
+        'branch': 'main',
+    },
+
     # This version is set by toolchain configuration
     ('./toolchains/miyoo/packages/toolchain/build.sh', 'BUILDROOT'): 'ignore',
 
