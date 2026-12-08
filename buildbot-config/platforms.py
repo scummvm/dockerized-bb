@@ -461,6 +461,28 @@ def ios7_arm64():
     register_platform(platform)
 ios7_arm64()
 
+def kolibrios():
+    platform = Platform("kolibrios")
+    platform.compatibleBuilds = (builds.ScummVMBuild, )
+    platform.configureargs.extend(["--host=kos32", "--disable-debug",
+        # Ogg and Vorbis headers are only available in their source directories
+        "--with-ogg-prefix=${KOS32_SDK_DIR}/sources/libogg-1.3.5",
+        "--with-vorbis-prefix=${KOS32_SDK_DIR}/sources/libvorbis-1.3.7"])
+    platform.buildconfigureargs = {
+        builds.ScummVMBuild: [ "--enable-plugins", "--default-dynamic", "--enable-detection-dynamic" ],
+    }
+    platform.packaging_cmd = "zip-root"
+    platform.built_files = {
+        builds.ScummVMBuild: [ "zip-root/scummvm/*" ],
+    }
+    platform.archiveext = "zip"
+
+    platform.description = "KolibriOS"
+    platform.icon = 'kolibrios'
+
+    register_platform(platform)
+kolibrios()
+
 def macosx_arm64():
     platform = Platform("macosx-arm64")
     # configure script doesn't compile discord check with proper flags
