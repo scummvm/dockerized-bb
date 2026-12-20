@@ -1,6 +1,6 @@
 #! /bin/sh
 
-SDK_VERSION=275c7e281ade5944e600ef6300ad593c70f7bc79
+SDK_VERSION=2a21165b9921bdf49aef97c7625ea06555988e59
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..
