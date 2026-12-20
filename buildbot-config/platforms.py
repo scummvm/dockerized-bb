@@ -376,15 +376,8 @@ debian("x86-64-nullbackend", "x86_64", "x86_64-linux-gnu", package=False, tools=
     buildconfigureargs = {
         builds.ScummVMBuild: [ "--backend=null", "--enable-opl2lpt", "--enable-text-console", "--disable-all-engines", "--enable-engine=testbed" ],
     })
-debian("x86-64-clang", "x86_64-clang", "x86_64-linux-gnu", package=False, tools=False,
-    run_tests=False, build_devtools=True)
-debian("x86-64-plugins", "x86_64", "x86_64-linux-gnu", package=False, tools=False,
-    run_tests=False,
-    buildconfigureargs = {
-        builds.ScummVMBuild: [ "--enable-plugins", "--default-dynamic" ],
-    })
-debian("x86-64-dynamic-detection", "x86_64", "x86_64-linux-gnu", package=False, tools=False,
-    run_tests=False,
+debian("x86-64-plugins", "x86_64-clang", "x86_64-linux-gnu", package=False, tools=False,
+    run_tests=False, build_devtools=True,
     buildconfigureargs = {
         builds.ScummVMBuild: [ "--enable-plugins", "--default-dynamic", "--enable-detection-dynamic" ],
     })
