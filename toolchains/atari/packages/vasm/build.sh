@@ -1,8 +1,8 @@
 #! /bin/sh
 
-VASM_VERSION=2.0f
-# Commit of release ${VASM_VERSION} in the vasm-mirror repository
-VASM_COMMIT=a13e7e728a3dd5a9ba468bf479119e0bc23e70fd
+VASM_VERSION=2.0g
+# The URL always serves the latest release: this is the checksum of ${VASM_VERSION}
+VASM_SHA256=45a00dd9f97a3a29d63370fdf8cb15e6450539c2ad70d4309ac4e259dd9ced67
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..
@@ -10,7 +10,8 @@ HELPERS_DIR=$PACKAGE_DIR/../..
 
 do_make_bdir
 
-do_http_fetch vasm "https://github.com/StarWolf3000/vasm-mirror/archive/${VASM_COMMIT}.tar.gz" 'tar xf'
+do_http_fetch vasm "http://www.compilers.de/vasm.tar.gz" 'tar xf' "sha256:${VASM_SHA256}"
+mkdir -p obj
 do_make CPU=m68k SYNTAX=mot
 install -s vasmm68k_mot "${ATARI_TOOLCHAIN}/bin"
 
