@@ -86,10 +86,10 @@ index 0aefcf619bf..eec199987a2 100644
  	# Interix 3.x gcc -fpic/-fPIC options generate broken code.
  	# Instead, we relocate shared libraries at runtime.
 diff --git a/gcc/ada/Makefile.rtl b/gcc/ada/Makefile.rtl
-index fed92be59fc..3f348bad702 100644
+index 5fd11e854ac..74be92682f3 100644
 --- a/gcc/ada/Makefile.rtl
 +++ b/gcc/ada/Makefile.rtl
-@@ -2370,6 +2370,33 @@ ifeq ($(strip $(filter-out m68k% linux%,$(target_cpu) $(target_os))),)
+@@ -2372,6 +2372,33 @@ ifeq ($(strip $(filter-out m68k% linux%,$(target_cpu) $(target_os))),)
    LIBRARY_VERSION := $(LIB_VERSION)
  endif
  
@@ -124,7 +124,7 @@ index fed92be59fc..3f348bad702 100644
  ifeq ($(strip $(filter-out sh4% linux%,$(target_cpu) $(target_os))),)
    LIBGNAT_TARGET_PAIRS = \
 diff --git a/gcc/ada/adaint.c b/gcc/ada/adaint.c
-index 2a193efc002..05ff52ef558 100644
+index 7ea0dc0d91a..3cbdb99130c 100644
 --- a/gcc/ada/adaint.c
 +++ b/gcc/ada/adaint.c
 @@ -125,6 +125,7 @@
@@ -135,7 +135,7 @@ index 2a193efc002..05ff52ef558 100644
  
  #if defined (__vxworks) || defined (__ANDROID__)
  /* S_IREAD and S_IWRITE are not defined in VxWorks or Android */
-@@ -3284,7 +3285,7 @@ __gnat_copy_attribs (char *from ATTRIBUTE_UNUSED, char *to ATTRIBUTE_UNUSED,
+@@ -3280,7 +3281,7 @@ __gnat_copy_attribs (char *from ATTRIBUTE_UNUSED, char *to ATTRIBUTE_UNUSED,
        return -1;
    }
  
@@ -1464,7 +1464,7 @@ index fd2143950e1..340ab4ea363 100644
 +
  struct gcc_targetm_common targetm_common = TARGETM_COMMON_INITIALIZER;
 diff --git a/gcc/config.gcc b/gcc/config.gcc
-index ae332a88768..dddb0fb6f01 100644
+index e084f0831e1..434f12f7fdd 100644
 --- a/gcc/config.gcc
 +++ b/gcc/config.gcc
 @@ -2356,6 +2356,18 @@ m68k-*-linux*)			# Motorola m68k's running GNU/Linux
@@ -1527,7 +1527,7 @@ index 724d446af93..accbab01698 100644
 +enum calling_abi m68k_function_type_abi (const_tree);
 +enum calling_abi m68k_cfun_abi (void);
 diff --git a/gcc/config/m68k/m68k.cc b/gcc/config/m68k/m68k.cc
-index 03db2b6a936..040539a216d 100644
+index 03db2b6a936..0f8554bdc51 100644
 --- a/gcc/config/m68k/m68k.cc
 +++ b/gcc/config/m68k/m68k.cc
 @@ -36,6 +36,7 @@ along with GCC; see the file COPYING3.  If not see
@@ -1649,7 +1649,7 @@ index 03db2b6a936..040539a216d 100644
  {
    const struct m68k_target_selection *entry;
    unsigned long target_mask;
-@@ -541,6 +580,8 @@ m68k_option_override (void)
+@@ -541,12 +580,15 @@ m68k_option_override (void)
  
    m68k_cpu_flags = entry->flags;
  
@@ -1658,7 +1658,16 @@ index 03db2b6a936..040539a216d 100644
    /* Use the architecture setting to derive default values for
       certain flags.  */
    target_mask = 0;
-@@ -712,8 +753,32 @@ m68k_option_override (void)
+ 
+-  /* ColdFire is lenient about alignment.  */
+-  if (!TARGET_COLDFIRE)
++  /* ColdFire is lenient about alignment, and so are the 68020 and later,
++     except for CPU32.  */
++  if (!TARGET_COLDFIRE && (!TARGET_68020 || entry->isa == isa_cpu32))
+     target_mask |= MASK_STRICT_ALIGNMENT;
+ 
+   if ((m68k_cpu_flags & FL_BITFIELD) != 0)
+@@ -712,8 +754,32 @@ m68k_option_override (void)
        else
  	m68k_sched_mac = MAC_NO;
      }
@@ -1691,7 +1700,7 @@ index 03db2b6a936..040539a216d 100644
  /* Implement TARGET_OVERRIDE_OPTIONS_AFTER_CHANGE.  */
  
  static void
-@@ -810,6 +875,278 @@ m68k_handle_fndecl_attribute (tree *node, tree name,
+@@ -810,6 +876,283 @@ m68k_handle_fndecl_attribute (tree *node, tree name,
    return NULL_TREE;
  }
  
@@ -1919,8 +1928,13 @@ index 03db2b6a936..040539a216d 100644
 +          regend = regbegin + M68K_FASTCALL_DATA_PARM;
 +          len = GET_MODE_NUNITS (mode);
 +        }
-+      /* FIXME: Two last conditions below are workarounds for bugs.  */
-+      else if (INTEGRAL_MODE_P (mode) && mode != CQImode && mode != CHImode)
++      /* Aggregates less aligned than their mode have that mode only with
++         -mno-strict-align, so pass them on the stack to keep the ABI
++         independent of it, like m68k_return_in_memory does.
++         FIXME: Two last conditions below are workarounds for bugs.  */
++      else if (!(arg.type && AGGREGATE_TYPE_P (arg.type)
++                 && TYPE_ALIGN (arg.type) < GET_MODE_ALIGNMENT (mode))
++               && INTEGRAL_MODE_P (mode) && mode != CQImode && mode != CHImode)
 +        {
 +          len = (GET_MODE_SIZE (mode) + (UNITS_PER_WORD - 1)) / UNITS_PER_WORD;
 +          if (len == 1)
@@ -1970,7 +1984,7 @@ index 03db2b6a936..040539a216d 100644
  static void
  m68k_compute_frame_layout (void)
  {
-@@ -958,7 +1295,7 @@ m68k_save_reg (unsigned int regno, bool interrupt_handler)
+@@ -958,7 +1301,7 @@ m68k_save_reg (unsigned int regno, bool interrupt_handler)
      return false;
  
    /* Otherwise save everything that isn't call-clobbered.  */
@@ -1979,7 +1993,7 @@ index 03db2b6a936..040539a216d 100644
  }
  
  /* Emit RTL for a MOVEM or FMOVEM instruction.  BASE + OFFSET represents
-@@ -1020,6 +1357,40 @@ m68k_set_frame_related (rtx_insn *insn)
+@@ -1020,6 +1363,40 @@ m68k_set_frame_related (rtx_insn *insn)
        RTX_FRAME_RELATED_P (XVECEXP (body, 0, i)) = 1;
  }
  
@@ -2020,7 +2034,7 @@ index 03db2b6a936..040539a216d 100644
  /* Emit RTL for the "prologue" define_expand.  */
  
  void
-@@ -1036,7 +1407,7 @@ m68k_expand_prologue (void)
+@@ -1036,7 +1413,7 @@ m68k_expand_prologue (void)
  
    /* If the stack limit is a symbol, we can check it here,
       before actually allocating the space.  */
@@ -2029,7 +2043,7 @@ index 03db2b6a936..040539a216d 100644
        && GET_CODE (stack_limit_rtx) == SYMBOL_REF)
      {
        limit = plus_constant (Pmode, stack_limit_rtx, current_frame.size + 4);
-@@ -1126,9 +1497,14 @@ m68k_expand_prologue (void)
+@@ -1126,9 +1503,14 @@ m68k_expand_prologue (void)
  	}
      }
  
@@ -2045,7 +2059,7 @@ index 03db2b6a936..040539a216d 100644
      {
        if (REG_P (stack_limit_rtx))
          emit_insn (gen_ctrapsi4 (gen_rtx_LTU (VOIDmode, stack_pointer_rtx,
-@@ -1391,12 +1767,25 @@ static bool
+@@ -1391,12 +1773,25 @@ static bool
  m68k_ok_for_sibcall_p (tree decl, tree exp)
  {
    enum m68k_function_kind kind;
@@ -2071,7 +2085,7 @@ index 03db2b6a936..040539a216d 100644
    if (!VOID_TYPE_P (TREE_TYPE (DECL_RESULT (cfun->decl))))
      {
        /* Check that the return value locations are the same.  For
-@@ -1417,6 +1806,18 @@ m68k_ok_for_sibcall_p (tree decl, tree exp)
+@@ -1417,6 +1812,18 @@ m68k_ok_for_sibcall_p (tree decl, tree exp)
  	return false;
      }
  
@@ -2090,7 +2104,7 @@ index 03db2b6a936..040539a216d 100644
    kind = m68k_get_function_kind (current_function_decl);
    if (kind == m68k_fk_normal_function)
      /* We can always sibcall from a normal function, because it's
-@@ -1431,21 +1832,19 @@ m68k_ok_for_sibcall_p (tree decl, tree exp)
+@@ -1431,21 +1838,19 @@ m68k_ok_for_sibcall_p (tree decl, tree exp)
    return false;
  }
  
@@ -2120,7 +2134,7 @@ index 03db2b6a936..040539a216d 100644
  }
  
  /* Convert X to a legitimate function call memory reference and return the
-@@ -1469,10 +1868,54 @@ m68k_legitimize_sibcall_address (rtx x)
+@@ -1469,10 +1874,54 @@ m68k_legitimize_sibcall_address (rtx x)
    if (sibcall_operand (XEXP (x, 0), VOIDmode))
      return x;
  
@@ -2175,7 +2189,7 @@ index 03db2b6a936..040539a216d 100644
  /* Convert X to a legitimate address and return it if successful.  Otherwise
     return X.
  
-@@ -5570,7 +6013,7 @@ output_call (rtx x)
+@@ -5570,7 +6019,7 @@ output_call (rtx x)
    if (symbolic_operand (x, VOIDmode))
      return m68k_symbolic_call;
    else
@@ -2184,7 +2198,7 @@ index 03db2b6a936..040539a216d 100644
  }
  
  /* Likewise sibling calls.  */
-@@ -5581,9 +6024,40 @@ output_sibcall (rtx x)
+@@ -5581,9 +6030,40 @@ output_sibcall (rtx x)
    if (symbolic_operand (x, VOIDmode))
      return m68k_symbolic_jump;
    else
@@ -2226,7 +2240,7 @@ index 03db2b6a936..040539a216d 100644
  static void
  m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
  		      HOST_WIDE_INT delta, HOST_WIDE_INT vcall_offset,
-@@ -5591,38 +6065,63 @@ m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
+@@ -5591,38 +6071,63 @@ m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
  {
    const char *fnname = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (thunk));
    rtx this_slot, offset, addr, mem, tmp;
@@ -2302,7 +2316,7 @@ index 03db2b6a936..040539a216d 100644
        emit_move_insn (tmp, this_slot);
        emit_move_insn (tmp, gen_rtx_MEM (Pmode, tmp));
  
-@@ -5634,12 +6133,22 @@ m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
+@@ -5634,12 +6139,22 @@ m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
  	  addr = tmp;
  	}
  
@@ -2329,7 +2343,7 @@ index 03db2b6a936..040539a216d 100644
      }
  
    /* Jump to the target function.  Use a sibcall if direct jumps are
-@@ -5654,12 +6163,14 @@ m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
+@@ -5654,12 +6169,14 @@ m68k_output_mi_thunk (FILE *file, tree thunk ATTRIBUTE_UNUSED,
  	  /* Use the static chain register as a temporary (call-clobbered)
  	     GOT pointer for this function.  We can use the static chain
  	     register because it isn't live on entry to the thunk.  */
@@ -2345,7 +2359,7 @@ index 03db2b6a936..040539a216d 100644
    insn = emit_call_insn (gen_sibcall (mem, const0_rtx));
    SIBLING_CALL_P (insn) = 1;
  
-@@ -5850,11 +6361,22 @@ m68k_libcall_value (machine_mode mode)
+@@ -5850,11 +6367,22 @@ m68k_libcall_value (machine_mode mode)
     NOTE: Due to differences in ABIs, don't call this function directly,
     use FUNCTION_VALUE instead.  */
  rtx
@@ -2371,7 +2385,7 @@ index 03db2b6a936..040539a216d 100644
    switch (mode) {
    case E_SFmode:
    case E_DFmode:
-@@ -5867,7 +6389,7 @@ m68k_function_value (const_tree valtype, const_tree func ATTRIBUTE_UNUSED)
+@@ -5867,7 +6395,7 @@ m68k_function_value (const_tree valtype, const_tree func ATTRIBUTE_UNUSED)
    }
  
    /* If the function returns a pointer, push that into %a0.  */
@@ -2380,7 +2394,7 @@ index 03db2b6a936..040539a216d 100644
      /* For compatibility with the large body of existing code which
         does not always properly declare external functions returning
         pointer types, the m68k/SVR4 convention is to copy the value
-@@ -7067,6 +7589,66 @@ m68k_return_pops_args (tree fundecl, tree funtype, poly_int64 size)
+@@ -7067,6 +7595,66 @@ m68k_return_pops_args (tree fundecl, tree funtype, poly_int64 size)
  	  ? (HOST_WIDE_INT) size : 0);
  }
  
@@ -2447,7 +2461,7 @@ index 03db2b6a936..040539a216d 100644
  /* Make sure everything's fine if we *don't* have a given processor.
     This assumes that putting a register in fixed_regs will keep the
     compiler's mitts completely off it.  We don't bother to zero it out
-@@ -7086,6 +7668,13 @@ m68k_conditional_register_usage (void)
+@@ -7086,6 +7674,13 @@ m68k_conditional_register_usage (void)
      }
    if (flag_pic)
      fixed_regs[PIC_REG] = call_used_regs[PIC_REG] = 1;
@@ -2461,7 +2475,7 @@ index 03db2b6a936..040539a216d 100644
  }
  
  static void
-@@ -7166,4 +7755,6 @@ m68k_promote_function_mode (const_tree type, machine_mode mode,
+@@ -7166,4 +7761,6 @@ m68k_promote_function_mode (const_tree type, machine_mode mode,
    return mode;
  }
  
@@ -2627,7 +2641,7 @@ index 450c380359c..6cfb1598c23 100644
 +};
 +#endif
 diff --git a/gcc/config/m68k/m68k.md b/gcc/config/m68k/m68k.md
-index cdfa107411d..e04a4d48f8c 100644
+index cdfa107411d..29cf375bd06 100644
 --- a/gcc/config/m68k/m68k.md
 +++ b/gcc/config/m68k/m68k.md
 @@ -131,8 +131,11 @@
@@ -2642,6 +2656,18 @@ index cdfa107411d..e04a4d48f8c 100644
     (PIC_REG		13)
     (A6_REG		14)
     (SP_REG		15)
+@@ -2872,9 +2875,9 @@
+ })
+ 
+ (define_insn "subdi_dishl32"
+-  [(set (match_operand:DI 0 "nonimmediate_operand" "+ro")
++  [(set (match_operand:DI 0 "nonimmediate_operand" "+r,o")
+     (minus:DI (match_dup 0)
+-        (ashift:DI (match_operand:DI 1 "general_operand" "ro")
++        (ashift:DI (match_operand:DI 1 "general_operand" "ro,d")
+             (const_int 32))))]
+   ""
+ {
 diff --git a/gcc/config/m68k/m68k.opt b/gcc/config/m68k/m68k.opt
 index 2940c95fea7..cb9af12ba2a 100644
 --- a/gcc/config/m68k/m68k.opt
@@ -3499,7 +3525,7 @@ index 9c8b133d817..a934cb8457c 100755
  	# Interix 3.x gcc -fpic/-fPIC options generate broken code.
  	# Instead, we relocate shared libraries at runtime.
 diff --git a/libcody/cody.hh b/libcody/cody.hh
-index 789ce9e70b7..8bffdc80075 100644
+index 93bce93aa94..c149108351b 100644
 --- a/libcody/cody.hh
 +++ b/libcody/cody.hh
 @@ -9,7 +9,7 @@
@@ -4874,10 +4900,10 @@ index db751a41329..2ad8c894c48 100644
  #endif // RYU_32_BIT_PLATFORM
  }
 diff --git a/libstdc++-v3/src/filesystem/ops-common.h b/libstdc++-v3/src/filesystem/ops-common.h
-index 7fa2af2ea97..bc834facc1e 100644
+index ba377905a2e..7b1869c9edf 100644
 --- a/libstdc++-v3/src/filesystem/ops-common.h
 +++ b/libstdc++-v3/src/filesystem/ops-common.h
-@@ -260,7 +260,7 @@ namespace __gnu_posix
+@@ -257,7 +257,7 @@ namespace __gnu_posix
    file_time(const stat_type& st, std::error_code& ec) noexcept
    {
      using namespace std::chrono;
