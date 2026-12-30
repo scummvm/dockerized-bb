@@ -939,7 +939,8 @@ def win9x():
     platform.configureargs.append("--host=mingw32")
     platform.buildconfigureargs = {
         # Disable ENet to not depend on ws2_32.dll which isn't here on vanilla Win95
-        builds.ScummVMBuild: [ "--disable-windows-unicode", "--disable-enet" ],
+	# Disable System Printing as missing Win32 API WINSPOOL.DRV:GetDefaultPrinterA breaks build
+        builds.ScummVMBuild: [ "--disable-windows-unicode", "--disable-enet", "--disable-system-printing" ],
     }
     platform.packaging_cmd = {
         builds.ScummVMBuild: ["win32dist-mingw", "DESTDIR=win32dist-mingw"],
