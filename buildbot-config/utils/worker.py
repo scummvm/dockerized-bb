@@ -31,7 +31,7 @@ def setup_uid_gid(client, worker_uid, worker_gid):
 
     root_uid, root_gid = get_root_uid_gid()
     buildbot_uid = root_uid + worker_uid
-    buildbot_gid = root_gid + worker_uid
+    buildbot_gid = root_gid + worker_gid
 
 # Helper to create volumes on demand and setup correct ACLs
 class DockerWorker(worker.DockerLatentWorker):
