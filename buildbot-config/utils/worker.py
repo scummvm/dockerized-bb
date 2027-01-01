@@ -53,7 +53,7 @@ class DockerWorker(worker.DockerLatentWorker):
                 # No : so no ro
                 pass
             os.makedirs(bind, exist_ok=True)
-            self.apply_acls(bind)
+            yield self.apply_acls(bind)
         res = yield super().start_instance(build)
 
         return res
