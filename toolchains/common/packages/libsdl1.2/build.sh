@@ -1,6 +1,6 @@
 #! /bin/sh
 
-SDL_VERSION=5e4a697ce85f31fd59579ccac7b7c416d454760e
+SDL_VERSION=a201dd2ac2a2bc541ef2cb866efcdc12339826cd
 
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPERS_DIR=$PACKAGE_DIR/../..
